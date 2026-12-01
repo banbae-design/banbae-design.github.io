@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work — 이지영</title>
+<link rel="icon" href="asset/favicon.png">
+<!-- 디자인시스템.md 3절 · 글꼴 불러오기 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@latest/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page" id="top">
+
+  <!-- 1열 : 메인과 같은 고정 열. 메뉴 아래에 프로젝트 목록 → 누르면 바로 다른 작업으로 전환 -->
+  <aside class="side">
+    <div class="side-top">
+      <a href="index.html" class="logo" aria-label="Main"><img src="asset/Logo.svg" alt="LJY" width="63" height="24"></a>
+      <nav class="nav">
+        <ul>
+          <li><a href="index.html#work" class="is-current">Work</a></li>
+          <li><a href="index.html#about">About</a></li>
+        </ul>
+      </nav>
+      <div class="projects">
+        <p class="label">Project</p>
+        <ul id="project-list"></ul>
+      </div>
+    </div>
+
+    <div class="side-bottom">
+      <ul class="contact">
+        <li><a href="mailto:lee-jiyoung0826@naver.com">Email (Naver) ↗</a></li>
+        <li><a href="mailto:banbae826@gmail.com">Email (Google) ↗</a></li>
+        <li><a href="https://www.instagram.com/2023.0616/" target="_blank" rel="noopener">Instagram ↗</a></li>
+      </ul>
+      <p class="sub copyright">© 2026 이지영, All Rights Reserved</p>
+    </div>
+  </aside>
+
+  <main>
+    <div class="detail">
+      <!-- 2열 : 쇼잉 이미지가 세로로 이어짐 -->
+      <div class="showing" id="showing"></div>
+
+      <!-- 3열 : 제목(왼쪽 끝) · 제작연도(오른쪽 끝) · 작품 설명 -->
+      <div class="info">
+        <div class="caption">
+          <p class="title" id="info-title"></p>
+          <p class="sub" id="info-year"></p>
+        </div>
+        <p class="info-desc" id="info-desc"></p>
+      </div>
+    </div>
+  </main>
+
+</div>
+
+<script>
+  // ── 프로젝트 내용 ───────────────────────────────
+  // 작품 설명(desc)과 쇼잉 이미지(images)는 정해지면 여기만 바꾸면 됩니다.
+  //   images 의 각 항목 : { src: 'asset/파일이름.png', ratio: '43' 또는 '34' }
+  //   src 가 없으면 "쇼잉 이미지 준비 중" 칸으로 보입니다.
+  var PROJECTS = [
+    { id: 'tera',     title: 'TERA COFFEE', year: '2026', desc: '작품 설명이 들어갈 예정입니다.',
+      images: [{ src: 'asset/히어로1.png', ratio: '43' }, { ratio: '43' }, { ratio: '43' }] },
+    { id: 'caslon',   title: 'Caslon',      year: '2026', desc: '작품 설명이 들어갈 예정입니다.',
+      images: [{ src: 'asset/히어로2.png', ratio: '43' }, { ratio: '43' }, { ratio: '43' }] },
+    { id: 'emora',    title: 'emora',       year: '2026', desc: '작품 설명이 들어갈 예정입니다.',
+      images: [{ src: 'asset/히어로3.png', ratio: '34' }, { ratio: '34' }, { ratio: '34' }] },
+    { id: 'project4', title: '프로젝트 4',   year: '2026', desc: '작품 설명이 들어갈 예정입니다.',
+      images: [{ ratio: '43' }, { ratio: '43' }, { ratio: '43' }] },
+    { id: 'project5', title: '프로젝트 5',   year: '2026', desc: '작품 설명이 들어갈 예정입니다.',
+      images: [{ ratio: '34' }, { ratio: '34' }, { ratio: '34' }] }
+  ];
+
+  (function () {
+    var list = document.getElementById('project-list');
+    var showing = document.getElementById('showing');
+
+    function findProject(id) {
+      for (var i = 0; i < PROJECTS.length; i++) if (PROJECTS[i].id === id) return PROJECTS[i];
+      return PROJECTS[0];
+    }
+
+    // 1열 프로젝트 목록 : 지금 보고 있는 작업만 검정, 나머지는 회색
+    PROJECTS.forEach(function (p) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = 'work.html?id=' + encodeURIComponent(p.id);
+      a.textContent = p.title;
+      a.dataset.id = p.id;
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        history.pushState({ id: p.id }, '', a.href);
+        render(p.id);
+        window.scrollTo(0, 0);
+      });
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+
+    function render(id) {
+      var p = findProject(id);
+      document.title = p.title + ' — 이지영';
+      document.getElementById('info-title').textContent = p.title;
+      document.getElementById('info-year').textContent = p.year;
+      document.getElementById('info-desc').textContent = p.desc;
+
+      showing.textContent = '';
+      p.images.forEach(function (img) {
+        var box = document.createElement('div');
+        box.className = 'thumb r' + img.ratio + (img.src ? '' : ' empty');
+        if (img.src) {
+          var el = document.createElement('img');
+          el.src = img.src;
+          el.alt = p.title;
+          box.appendChild(el);
+        } else {
+          box.textContent = '쇼잉 이미지 준비 중';
+        }
+        showing.appendChild(box);
+      });
+
+      list.querySelectorAll('a').forEach(function (a) {
+        a.classList.toggle('is-current', a.dataset.id === p.id);
+      });
+    }
+
+    window.addEventListener('popstate', function () {
+      render(new URLSearchParams(location.search).get('id'));
+    });
+
+    render(new URLSearchParams(location.search).get('id'));
+  })();
+</script>
+</body>
+</html>

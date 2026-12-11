@@ -19,12 +19,11 @@
       <nav class="nav">
         <ul>
           <li><a href="index.html#work" class="is-current">Work</a></li>
-          <li><a href="index.html#about">About</a></li>
+          <li><a href="about.html">About</a></li>
         </ul>
       </nav>
       <div class="projects">
-        <p class="label">Project</p>
-        <ul id="project-list"></ul>
+        <ul id="project-list" aria-label="작업 목록"></ul>
       </div>
     </div>
 
@@ -39,17 +38,18 @@
   </aside>
 
   <main>
-    <div class="detail">
-      <!-- 2열 : 쇼잉 이미지가 세로로 이어짐 -->
+    <div class="detail" id="detail">
+      <!-- 2·3열을 합친 너비 : 쇼잉 이미지 또는 웹사이트(iframe)가 세로로 이어짐 -->
       <div class="showing" id="showing"></div>
 
-      <!-- 3열 : 제목(왼쪽 끝) · 제작연도(오른쪽 끝) · 작품 설명 -->
+      <!-- 쇼잉 위 : 제목(왼쪽 끝) · 제작연도(오른쪽 끝) · 작품 설명 -->
       <div class="info">
         <div class="caption">
           <p class="title" id="info-title"></p>
           <p class="sub" id="info-year"></p>
         </div>
         <p class="info-desc" id="info-desc"></p>
+        <p class="info-link" id="info-link" hidden><a target="_blank" rel="noopener">Website ↗</a></p>
       </div>
     </div>
   </main>
@@ -58,20 +58,31 @@
 
 <script>
   // ── 프로젝트 내용 ───────────────────────────────
-  // 작품 설명(desc)과 쇼잉 이미지(images)는 정해지면 여기만 바꾸면 됩니다.
-  //   images 의 각 항목 : { src: 'asset/파일이름.png', ratio: '43' 또는 '34' }
+  // 작품 설명(desc)과 쇼잉 이미지(images)는 여기만 바꾸면 됩니다.
+  //   desc 는 index.html 썸네일 호버 설명(.overlay p)과 같은 문장 → 바꿀 때 두 곳을 함께 바꿔 주세요.
+  //   images 의 각 항목 : { src: 'asset/파일이름.png', ratio: '43' · '34' · 'full' }
+  //     'full' = 자르지 않고 원본 비율 그대로 (세로로 긴 쇼잉 이미지)
   //   src 가 없으면 "쇼잉 이미지 준비 중" 칸으로 보입니다.
+  //   site 가 있으면 쇼잉 자리에 그 웹사이트를 iframe 으로 직접 띄웁니다 (프로젝트마다 따로).
   var PROJECTS = [
-    { id: 'tera',     title: 'TERA COFFEE', year: '2026', desc: '작품 설명이 들어갈 예정입니다.',
-      images: [{ src: 'asset/히어로1.png', ratio: '43' }, { ratio: '43' }, { ratio: '43' }] },
-    { id: 'caslon',   title: 'Caslon',      year: '2026', desc: '작품 설명이 들어갈 예정입니다.',
-      images: [{ src: 'asset/히어로2.png', ratio: '43' }, { ratio: '43' }, { ratio: '43' }] },
-    { id: 'emora',    title: 'emora',       year: '2026', desc: '작품 설명이 들어갈 예정입니다.',
-      images: [{ src: 'asset/히어로3.png', ratio: '34' }, { ratio: '34' }, { ratio: '34' }] },
-    { id: 'project4', title: '프로젝트 4',   year: '2026', desc: '작품 설명이 들어갈 예정입니다.',
-      images: [{ ratio: '43' }, { ratio: '43' }, { ratio: '43' }] },
-    { id: 'project5', title: '프로젝트 5',   year: '2026', desc: '작품 설명이 들어갈 예정입니다.',
-      images: [{ ratio: '34' }, { ratio: '34' }, { ratio: '34' }] }
+    // HERO 1 → SHOWING 1
+    { id: 'tera',     title: 'TERA COFFEE', year: '2026', desc: '테라커피의 아이스크림에서 착안한 테라커피 리브랜딩입니다.',
+      images: [{ src: 'asset/쇼잉1.png', ratio: 'full' }] },
+    // HERO 2 → SHOWING 2
+    { id: 'caslon',   title: '서체꼴 이야기', year: '2026', desc: '어도비 캐슬론과 코펍바탕에 대해 분석 후 제작된 포스터입니다.',
+      images: [{ src: 'asset/쇼잉2.png', ratio: 'full' }] },
+    // HERO 3 → SHOWING 3
+    { id: 'emora',     title: 'EMORA',     year: '2026', desc: '생체 신호 감지를 통한 감정 회복 및 조절을 돕는 앱을 제안합니다.',
+      site: 'https://emora2026.github.io/emora___________2026/', images: [] },
+    // HERO 4 → SHOWING 4
+    { id: 'greenroad', title: 'GREENROAD', year: '2026', desc: '버스 기사를 위한 디지털 콕핏 및 앱을 제안합니다.',
+      site: 'https://greenroad-bus.netlify.app', images: [] },
+    // HERO 5 → SHOWING 5
+    { id: 'drawdiary', title: 'DrawDiary', year: '2026', desc: '일상을 그림으로 바꾸는 30초, 새로운 일기앱을 제안합니다.',
+      site: 'https://yaeichemil.github.io/drawDiary/', images: [] },
+    // HERO 6 → SHOWING 4 (쇼잉4.png)
+    { id: 'crepe',     title: 'CREPE',     year: '2026', desc: '귀여우니까 괜찮아! Crepe 리브랜딩입니다.',
+      images: [{ src: 'asset/쇼잉4.png', ratio: 'full' }] }
   ];
 
   (function () {
@@ -107,14 +118,29 @@
       document.getElementById('info-year').textContent = p.year;
       document.getElementById('info-desc').textContent = p.desc;
 
+      // 다른 프로젝트로 바꾸면 이전 iframe 은 통째로 지우고 새로 만듦 → 서로 섞이지 않음
       showing.textContent = '';
+      var link = document.getElementById('info-link');
+      link.hidden = !p.site;
+      if (p.site) {
+        link.firstElementChild.href = p.site;
+        var frame = document.createElement('iframe');
+        frame.className = 'site-frame';
+        frame.src = p.site;
+        frame.title = p.title + ' 웹사이트';
+        frame.allow = 'autoplay; fullscreen; clipboard-write; encrypted-media; picture-in-picture';
+        frame.allowFullscreen = true;
+        frame.referrerPolicy = 'strict-origin-when-cross-origin';
+        showing.appendChild(frame);
+      }
       p.images.forEach(function (img) {
         var box = document.createElement('div');
-        box.className = 'thumb r' + img.ratio + (img.src ? '' : ' empty');
+        box.className = 'thumb ' + (img.ratio === 'full' ? 'full' : 'r' + img.ratio) + (img.src ? '' : ' empty');
         if (img.src) {
           var el = document.createElement('img');
           el.src = img.src;
           el.alt = p.title;
+          el.decoding = 'async';
           box.appendChild(el);
         } else {
           box.textContent = '쇼잉 이미지 준비 중';
